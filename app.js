@@ -24,7 +24,7 @@
   const CAT = { pa: 'Pequeno-almoço', al: 'Almoço', la: 'Lanche', ja: 'Jantar' };
   const CATS = ['pa', 'al', 'la', 'ja'];
   // Valores genéricos. Os teus (altura, peso inicial, alvo, metas) preenchem-se em Metas e ficam só no telemóvel.
-  const DEF = { altura: null, kcal: 2000, prot: 120, ref: { pa: [450, 25], al: [600, 35], la: [350, 25], ja: [600, 35] }, p0: null, d0: null, alvo: null, ritmo: 0.5 };
+  const DEF = { altura: null, nasc: null, sexo: '', ativ: null, kcal: 2000, prot: 120, ref: { pa: [450, 25], al: [600, 35], la: [350, 25], ja: [600, 35] }, p0: null, d0: null, alvo: null, ritmo: 0.5 };
   const YAZIO_URL = 'https://apps.apple.com/app/id946099227';
 
   const guardada = S.get('metas', {});
@@ -819,6 +819,7 @@
     $('m-altura').value = vNum(metas.altura); $('m-kcal').value = vNum(metas.kcal); $('m-prot').value = vNum(metas.prot);
     $('m-p0').value = vNum(metas.p0); $('m-d0').value = metas.d0 || '';
     $('m-alvo').value = vNum(metas.alvo); $('m-ritmo').value = vNum(metas.ritmo);
+    $('m-nasc').value = vNum(metas.nasc); $('m-sexo').value = metas.sexo || ''; $('m-ativ').value = metas.ativ ? String(metas.ativ) : '';
     const g = $('m-ref'); g.replaceChildren();
     CATS.forEach((c) => {
       ['kcal', 'g'].forEach((u, j) => {
@@ -827,22 +828,92 @@
         i.addEventListener('input', somaRef); l.append(i); g.append(l);
       });
     });
-    somaRef();
+    somaRef(); renderCalc();
   }
   function somaRef() {
     let k = 0, p = 0; CATS.forEach((c) => { k += num($('m-' + c + '0').value) || 0; p += num($('m-' + c + '1').value) || 0; });
     $('m-soma').textContent = 'Soma das refeições: ' + f0(k) + ' kcal e ' + f0(p) + ' g de proteína.';
   }
+
+  // Kcal diárias: metabolismo basal (Mifflin-St Jeor) x atividade, menos o défice do ritmo (1 kg ≈ 7700 kcal).
+  const KCAL_KG = 7700, KCAL_MIN = { m: 1500, f: 1200 }, PROT_KG = 1.6;
+  // Usa a média de 7 dias das pesagens, ou o peso inicial se for mais recente.
+  function pesoCalc() {
+    const p0 = num($('m-p0').value), d0 = $('m-d0').value, u = pesos[pesos.length - 1];
+    if (u && !(p0 > 0 && d0 > u.d)) return { kg: media7(u.d), txt: 'média das últimas pesagens' };
+    return { kg: p0, txt: 'peso inicial' };
+  }
+  function calculaMetas() {
+    const alt = num($('m-altura').value), nasc = num($('m-nasc').value), sexo = $('m-sexo').value, ativ = num($('m-ativ').value);
+    const alvo = num($('m-alvo').value), ritmo = num($('m-ritmo').value), p = pesoCalc(), idade = new Date().getFullYear() - nasc;
+    const falta = [];
+    if (!(alt >= 100 && alt <= 230)) falta.push('altura');
+    if (!(idade >= 0 && idade <= 110)) falta.push('ano de nascimento');
+    if (!sexo) falta.push('sexo');
+    if (!(ativ > 0)) falta.push('atividade');
+    if (!(p.kg >= 30 && p.kg <= 250)) falta.push('peso inicial');
+    if (!(alvo >= 30 && alvo <= 250)) falta.push('peso alvo');
+    if (!(ritmo > 0)) falta.push('ritmo');
+    if (falta.length) return { erro: 'Para calcular as kcal falta: ' + falta.join(', ') + '.' };
+    if (idade < 18) return { erro: 'Este cálculo só serve para adultos.' };
+    if (alvo / (alt / 100) ** 2 < 18.5) return { erro: 'O peso alvo fica abaixo do peso saudável para a tua altura (IMC inferior a 18,5). Escolhe um alvo mais alto.' };
+    const basal = 10 * p.kg + 6.25 * alt - 5 * idade + (sexo === 'm' ? 5 : -161), manut = basal * ativ;
+    const perder = p.kg > alvo, rMax = p.kg * 0.01, notas = [];
+    let kcal = manut;
+    if (perder) {
+      kcal = manut - Math.min(ritmo, rMax) * KCAL_KG / 7;
+      const min = Math.min(KCAL_MIN[sexo], manut);
+      if (kcal < min) {
+        kcal = min;
+        notas.push('Esse ritmo pedia menos de ' + f0(KCAL_MIN[sexo]) + ' kcal, por isso parei no mínimo. Com estas kcal o ritmo fica em cerca de ' + fq((manut - kcal) * 7 / KCAL_KG) + ' kg/semana.');
+      } else if (ritmo > rMax) notas.push('Limitei o ritmo a ' + fq(rMax) + ' kg/semana (1% do teu peso).');
+    } else notas.push('Já estás no peso alvo ou abaixo, por isso são as kcal de manutenção.');
+    kcal = Math.round(kcal / 10) * 10;
+    const prot = Math.round(Math.min(p.kg * PROT_KG, kcal * 0.35 / 4) / 5) * 5;
+    return { kcal, prot, manut, perder, peso: p, notas };
+  }
+  function renderCalc() {
+    const r = calculaMetas();
+    $('m-usar').hidden = !!r.erro;
+    $('m-calc-n').textContent = r.erro ? '' : f0(r.kcal) + ' kcal · ' + f0(r.prot) + ' g proteína';
+    $('m-calc-txt').textContent = r.erro || 'Estimativa com ' + f1(r.peso.kg) + ' kg (' + r.peso.txt + '). Manutenção: cerca de ' + f0(Math.round(r.manut / 10) * 10) + ' kcal' +
+      (r.perder ? ', menos ' + f0(Math.round((r.manut - r.kcal) / 10) * 10) + ' por dia para perder peso.' : '.') + (r.notas.length ? ' ' + r.notas.join(' ') : '');
+  }
+  // Divide na proporção média das refeições do plano, para as opções encaixarem com poucos ajustes. O acerto fica no almoço.
+  function reparte(total, campo, passo) {
+    const med = {};
+    CATS.forEach((c) => { const l = PLANO.filter((m) => m.t.includes(c)); med[c] = l.reduce((s, m) => s + m[campo], 0) / l.length; });
+    const soma = CATS.reduce((s, c) => s + med[c], 0), r = {};
+    CATS.forEach((c) => { r[c] = Math.round(total * med[c] / soma / passo) * passo; });
+    r.al += total - CATS.reduce((s, c) => s + r[c], 0);
+    return r;
+  }
+  function divide() {
+    const k = Math.round(num($('m-kcal').value)), p = Math.round(num($('m-prot').value));
+    if (!(k >= 400 && p >= 20)) { aviso('Preenche primeiro as kcal e a proteína por dia.'); return false; }
+    const rk = reparte(k, 'kcal', 10), rp = reparte(p, 'prot', 5);
+    CATS.forEach((c) => { $('m-' + c + '0').value = rk[c]; $('m-' + c + '1').value = rp[c]; });
+    somaRef();
+    return true;
+  }
+  ['m-altura', 'm-nasc', 'm-sexo', 'm-ativ', 'm-p0', 'm-d0', 'm-alvo', 'm-ritmo'].forEach((id) => $(id).addEventListener('input', renderCalc));
+  $('m-usar').addEventListener('click', () => {
+    const r = calculaMetas(); if (r.erro) return;
+    $('m-kcal').value = r.kcal; $('m-prot').value = r.prot;
+    if (divide()) aviso('Metas preenchidas. Podes corrigir e depois toca em Guardar metas.');
+  });
+  $('m-dividir').addEventListener('click', () => { if (divide()) aviso('Dividido pelas refeições. Toca em Guardar metas para ficar.'); });
+
   $('f-metas').addEventListener('submit', (e) => {
     e.preventDefault();
     const opt = (id) => { const v = num($(id).value); return isFinite(v) ? v : null; };
     const n = {
       altura: opt('m-altura'), kcal: num($('m-kcal').value), prot: num($('m-prot').value), p0: opt('m-p0'), d0: $('m-d0').value || null,
-      alvo: opt('m-alvo'), ritmo: num($('m-ritmo').value), ref: {}
+      alvo: opt('m-alvo'), ritmo: num($('m-ritmo').value), nasc: opt('m-nasc'), sexo: $('m-sexo').value, ativ: opt('m-ativ'), ref: {}
     };
     CATS.forEach((c) => { n.ref[c] = [num($('m-' + c + '0').value), num($('m-' + c + '1').value)]; });
     const ok = (n.altura == null || (n.altura >= 100 && n.altura <= 230)) && n.kcal > 0 && n.prot > 0 && (n.p0 == null || (n.p0 >= 30 && n.p0 <= 250)) &&
-      (n.alvo == null || (n.alvo >= 30 && n.alvo <= 250)) && n.ritmo > 0 && CATS.every((c) => n.ref[c][0] > 0 && n.ref[c][1] > 0);
+      (n.alvo == null || (n.alvo >= 30 && n.alvo <= 250)) && n.ritmo > 0 && (n.nasc == null || (n.nasc >= 1900 && n.nasc <= new Date().getFullYear())) && CATS.every((c) => n.ref[c][0] > 0 && n.ref[c][1] > 0);
     if (!ok) { aviso('Há um valor em falta ou inválido.'); return; }
     metas = n; S.set('metas', metas); aviso('Metas guardadas.');
   });
