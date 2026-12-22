@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BitePlan</title>
+<meta name="theme-color" content="#f3ede6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BitePlan">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- CABEÇALHO -->
+  <header class="top">
+    <button type="button" class="top-side" id="btn-ajustes" aria-label="Metas e dados">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-4.3 4.2-6.8 8.5-6.8s7.7 2.5 8.5 6.8z" fill="currentColor"/></svg>
+    </button>
+    <div class="brand"><img src="icon-180.png" alt=""><span>BitePlan</span></div>
+    <button type="button" class="top-side right" id="btn-pesar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9.5a5 5 0 0 1 8 0M12 9.5l1.6-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Pesar</span>
+    </button>
+  </header>
+
+  <main class="main">
+    <!-- REFEIÇÕES -->
+    <section class="view" id="v-inicio">
+      <div class="chips" role="tablist" aria-label="Refeição">
+        <button type="button" class="chip on" data-cat="todas">Todas</button>
+        <button type="button" class="chip" data-cat="pa">Peq. almoço</button>
+        <button type="button" class="chip" data-cat="al">Almoço</button>
+        <button type="button" class="chip" data-cat="la">Lanche</button>
+        <button type="button" class="chip" data-cat="ja">Jantar</button>
+        <button type="button" class="chip" id="btn-nova">＋ Nova</button>
+        <button type="button" class="chip icon" id="btn-filtros" aria-label="Filtros">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="2.4" fill="#f3ede6" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="17" r="2.4" fill="#f3ede6" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+      <div class="filtros" id="filtros" hidden>
+        <label><input type="checkbox" id="f-fav"> Só favoritos</label>
+        <label><input type="checkbox" id="f-plano"> Só opções do plano</label>
+        <label>Ordenar <select id="f-ordem"><option value="plano">Ordem do plano</option><option value="prot">Mais proteína por kcal</option><option value="kcal">Menos kcal</option></select></label>
+      </div>
+      <div id="lista"></div>
+    </section>
+
+    <!-- HOJE -->
+    <section class="view" id="v-hoje" hidden>
+      <h1 class="h1">Hoje</h1>
+      <p class="muted" id="hoje-data"></p>
+      <div class="rings" id="hoje-totais"></div>
+      <div id="hoje-lista"></div>
+      <button type="button" class="btn ghost wide" id="hoje-yazio">Copiar o dia todo para o YAZIO</button>
+    </section>
+
+    <!-- PESO -->
+    <section class="view" id="v-peso" hidden>
+      <h1 class="h1">Peso</h1>
+      <form class="card pesar" id="f-peso" autocomplete="off">
+        <div class="pesar-row">
+          <label class="fld"><span>Peso (kg)</span><input id="p-kg" inputmode="decimal" placeholder="80,5" required></label>
+          <label class="fld"><span>Data</span><input id="p-data" type="date" required></label>
+        </div>
+        <label class="fld"><span>Nota (opcional)</span><input id="p-nota" maxlength="80" placeholder="ex.: depois do treino"></label>
+        <button type="submit" class="btn primary wide">Guardar peso</button>
+        <p class="tiny muted">Fica guardado só neste telemóvel. Exporta de vez em quando em Metas e dados.</p>
+      </form>
+      <div class="card saude">
+        <button type="button" class="btn primary wide" id="p-pi" style="margin-top:0" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sincronizar balança</button>
+        <p class="tiny muted" id="p-pi-ult"></p>
+        <button type="button" class="btn ghost wide" id="p-saude">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Importar da app Saúde</button>
+        <p class="tiny muted" id="p-saude-ult"></p>
+        <div id="p-colar" hidden>
+          <textarea id="p-colar-txt" rows="4" placeholder="Cola aqui o texto copiado pelo atalho"></textarea>
+          <button type="button" class="btn wide" id="p-colar-ok">Importar texto colado</button>
+        </div>
+      </div>
+      <div class="tiles" id="p-tiles"></div>
+      <div class="card"><h2 class="h2">Evolução</h2><div id="p-graf" class="graf"></div><p class="tiny muted" id="p-legenda"></p></div>
+      <div class="card"><h2 class="h2">Registos</h2><div id="p-lista"></div></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="view" id="v-ajustes" hidden>
+      <h1 class="h1">Metas e dados</h1>
+      <form class="card" id="f-metas">
+        <h2 class="h2">Metas diárias</h2>
+        <div class="grid2">
+          <label class="fld"><span>Altura (cm)</span><input id="m-altura" inputmode="numeric"></label>
+          <span></span>
+          <label class="fld"><span>Kcal por dia</span><input id="m-kcal" inputmode="numeric"></label>
+          <label class="fld"><span>Proteína (g)</span><input id="m-prot" inputmode="numeric"></label>
+        </div>
+        <h2 class="h2">Por refeição (kcal / proteína g)</h2>
+        <div class="grid2" id="m-ref"></div>
+        <p class="tiny muted" id="m-soma"></p>
+        <h2 class="h2">Peso</h2>
+        <div class="grid2">
+          <label class="fld"><span>Peso inicial (kg)</span><input id="m-p0" inputmode="decimal"></label>
+          <label class="fld"><span>Data inicial</span><input id="m-d0" type="date"></label>
+          <label class="fld"><span>Peso alvo (kg)</span><input id="m-alvo" inputmode="decimal"></label>
+          <label class="fld"><span>Ritmo (kg/semana)</span><input id="m-ritmo" inputmode="decimal"></label>
+        </div>
+        <button type="submit" class="btn primary wide">Guardar metas</button>
+      </form>
+      <form class="card" id="f-pi" autocomplete="off">
+        <h2 class="h2">Balança (Raspberry Pi)</h2>
+        <p class="tiny muted">O Pi lê a balança por Bluetooth e guarda as leituras num repositório privado teu no GitHub. Aqui pões o nome desse repositório e um token só de leitura. Fica guardado só neste telemóvel.</p>
+        <label class="fld"><span>Repositório</span><input id="pi-repo" placeholder="utilizador/biteplan-dados" autocapitalize="off" spellcheck="false"></label>
+        <label class="fld" style="margin-top:10px"><span>Token do GitHub (só leitura)</span><input id="pi-token" type="password" placeholder="github_pat_…" autocapitalize="off" spellcheck="false"></label>
+        <button type="submit" class="btn primary wide">Guardar e sincronizar</button>
+      </form>
+      <div class="card">
+        <h2 class="h2">Cópia de segurança</h2>
+        <p class="tiny muted">Os dados estão só neste telemóvel. Se apagares a app do ecrã principal, perdem-se. Exporta para o iCloud Drive ou Google Drive.</p>
+        <div class="btns">
+          <button type="button" class="btn" id="exp-csv">Exportar pesos (CSV)</button>
+          <button type="button" class="btn" id="exp-json">Exportar tudo (backup)</button>
+          <label class="btn ghost">Importar CSV ou backup<input type="file" id="imp" accept=".csv,.json,text/csv,application/json" hidden></label>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="h2">Sobre os valores</h2>
+        <p class="tiny muted">As opções marcadas "do plano" têm kcal confirmadas no plano da nutricionista. As restantes são estimativas a partir dos ingredientes (pesos em cozinhado). Ao mudar quantidades, kcal e proteína mudam na mesma proporção. Ingredientes "q.b." não contam.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- BARRA INFERIOR -->
+  <nav class="tabbar" aria-label="Secções">
+    <button type="button" data-v="inicio" class="on"><i><svg viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i><span>Refeições</span></button>
+    <button type="button" data-v="hoje"><i><svg viewBox="0 0 24 24"><path d="M12 7c-1.5-2.5-6-2.3-6.5 1.8C5 13 8 20 10 20c1 0 1.2-.6 2-.6s1 .6 2 .6c2 0 5-7 4.5-11.2C18 4.7 13.5 4.5 12 7zM12 7c0-1.5.6-3 2-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Hoje</span></button>
+    <button type="button" data-v="pesquisa" class="centro" aria-label="Pesquisar"><i><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></i><span>Pesquisar</span></button>
+    <button type="button" data-v="peso"><i><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9.5a5 5 0 0 1 8 0M12 9.5l1.6-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i><span>Peso</span></button>
+    <button type="button" data-v="ajustes"><i><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="2.3" fill="#fff" stroke="currentColor" stroke-width="1.8"/><circle cx="15" cy="17" r="2.3" fill="#fff" stroke="currentColor" stroke-width="1.8"/></svg></i><span>Metas</span></button>
+  </nav>
+</div>
+
+<!-- PESQUISA -->
+<div class="sheet" id="s-pesquisa" hidden>
+  <div class="sheet-top">
+    <div class="seg" id="q-modo">
+      <button type="button" data-m="nome" class="on">Pelo nome</button>
+      <button type="button" data-m="ing">Pelo ingrediente</button>
+    </div>
+    <button type="button" class="x" data-fechar aria-label="Fechar">✕</button>
+  </div>
+  <div class="q-box">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Ex.: panquecas, wrap, bacalhau" autocomplete="off" enterkeyhint="search">
+  </div>
+  <div class="q-cats chips small" id="q-cats">
+    <button type="button" class="chip on" data-cat="todas">Todas</button>
+    <button type="button" class="chip" data-cat="pa">Peq. almoço</button>
+    <button type="button" class="chip" data-cat="al">Almoço</button>
+    <button type="button" class="chip" data-cat="la">Lanche</button>
+    <button type="button" class="chip" data-cat="ja">Jantar</button>
+  </div>
+  <div id="q-ings" class="q-ings" hidden></div>
+  <div id="q-res" class="q-res"></div>
+</div>
+
+<!-- DETALHE DA REFEIÇÃO -->
+<div class="sheet" id="s-ref" hidden>
+  <div class="hero" id="d-hero"></div>
+  <button type="button" class="x flut" data-fechar aria-label="Fechar">✕</button>
+  <div class="d-corpo">
+    <div class="d-tags" id="d-tags"></div>
+    <div class="ajuste card">
+      <div class="aj-row">
+        <div class="aj-lbl">Calorias</div>
+        <div class="step"><button type="button" data-aj="k-">−</button><input id="d-kcal" inputmode="numeric" aria-label="Calorias"><span>kcal</span><button type="button" data-aj="k+">+</button></div>
+      </div>
+      <div class="aj-row">
+        <div class="aj-lbl">Proteína</div>
+        <div class="step"><button type="button" data-aj="p-">−</button><input id="d-prot" inputmode="numeric" aria-label="Proteína"><span>g</span><button type="button" data-aj="p+">+</button></div>
+      </div>
+      <label class="manter"><input type="checkbox" id="d-manter" checked> Ao mudar a proteína, manter as calorias</label>
+      <div class="chips small" id="d-atalhos"></div>
+      <p class="tiny muted" id="d-nota"></p>
+    </div>
+    <h2 class="h2">Ingredientes</h2>
+    <div id="d-itens"></div>
+    <div class="d-acoes">
+      <button type="button" class="btn primary" id="d-yazio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Copiar para YAZIO</button>
+      <button type="button" class="btn dark" id="d-hoje">Adicionar a hoje</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOVA / EDITAR REFEIÇÃO -->
+<div class="sheet" id="s-nova" hidden>
+  <div class="sheet-top"><h1 class="h1" id="n-titulo" style="margin:0">Nova refeição</h1><button type="button" class="x" data-fechar aria-label="Fechar">✕</button></div>
+  <form id="f-nova" autocomplete="off">
+    <label class="fld" style="margin-top:14px"><span>Nome</span><input id="n-nome" maxlength="60" placeholder="Ex.: Tosta de abacate e ovo"></label>
+    <div class="fld" style="margin-top:12px"><span>Para</span>
+      <div class="chips small" id="n-cats">
+        <button type="button" class="chip" data-cat="pa">Peq. almoço</button>
+        <button type="button" class="chip" data-cat="al">Almoço</button>
+        <button type="button" class="chip" data-cat="la">Lanche</button>
+        <button type="button" class="chip" data-cat="ja">Jantar</button>
+      </div>
+    </div>
+    <h2 class="h2">Ingredientes</h2>
+    <p class="tiny muted">Começa a escrever: se o ingrediente existir no plano, as kcal e a proteína preenchem-se sozinhas para a quantidade que puseres. Podes sempre corrigir. Valores para a quantidade indicada (ex.: rótulo da embalagem).</p>
+    <div id="n-itens"></div>
+    <button type="button" class="btn ghost wide" id="n-add">＋ Ingrediente</button>
+    <p class="n-tot" id="n-tot"></p>
+    <div class="d-acoes">
+      <button type="submit" class="btn primary">Guardar refeição</button>
+      <button type="button" class="btn ghost" id="n-apagar" hidden>Apagar</button>
+    </div>
+  </form>
+  <datalist id="n-ings"></datalist>
+</div>
+
+<!-- AVISO YAZIO -->
+<div class="toast" id="toast" hidden><p id="toast-txt"></p><div class="toast-btns" id="toast-btns"></div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
