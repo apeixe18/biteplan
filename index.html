@@ -96,23 +96,31 @@
     <section class="view" id="v-ajustes" hidden>
       <h1 class="h1">Metas e dados</h1>
       <form class="card" id="f-metas">
-        <h2 class="h2">Metas diárias</h2>
+        <h2 class="h2">Tu e o teu objetivo</h2>
         <div class="grid2">
           <label class="fld"><span>Altura (cm)</span><input id="m-altura" inputmode="numeric"></label>
-          <span></span>
+          <label class="fld"><span>Ano de nascimento</span><input id="m-nasc" inputmode="numeric"></label>
+          <label class="fld larga"><span>Sexo (para a fórmula)</span><select id="m-sexo"><option value="">Escolher</option><option value="m">Masculino</option><option value="f">Feminino</option></select></label>
+          <label class="fld larga"><span>Atividade</span><select id="m-ativ"><option value="">Escolher</option><option value="1.2">Sedentária: sentado, sem treino</option><option value="1.375">Leve: caminhadas ou 1 a 3 treinos/semana</option><option value="1.55">Moderada: 3 a 5 treinos/semana</option><option value="1.725">Alta: 6 a 7 treinos/semana</option></select></label>
+          <label class="fld"><span>Peso inicial (kg)</span><input id="m-p0" inputmode="decimal"></label>
+          <label class="fld"><span>Data inicial</span><input id="m-d0" type="date"></label>
+          <label class="fld"><span>Peso alvo (kg)</span><input id="m-alvo" inputmode="decimal"></label>
+          <label class="fld"><span>Ritmo (kg/semana)</span><input id="m-ritmo" inputmode="decimal"></label>
+        </div>
+        <div class="calc" id="m-calc" aria-live="polite">
+          <div class="calc-n" id="m-calc-n"></div>
+          <p class="tiny" id="m-calc-txt"></p>
+          <button type="button" class="btn wide" id="m-usar">Usar e dividir pelas refeições</button>
+        </div>
+        <h2 class="h2">Metas diárias</h2>
+        <div class="grid2">
           <label class="fld"><span>Kcal por dia</span><input id="m-kcal" inputmode="numeric"></label>
           <label class="fld"><span>Proteína (g)</span><input id="m-prot" inputmode="numeric"></label>
         </div>
         <h2 class="h2">Por refeição (kcal / proteína g)</h2>
         <div class="grid2" id="m-ref"></div>
         <p class="tiny muted" id="m-soma"></p>
-        <h2 class="h2">Peso</h2>
-        <div class="grid2">
-          <label class="fld"><span>Peso inicial (kg)</span><input id="m-p0" inputmode="decimal"></label>
-          <label class="fld"><span>Data inicial</span><input id="m-d0" type="date"></label>
-          <label class="fld"><span>Peso alvo (kg)</span><input id="m-alvo" inputmode="decimal"></label>
-          <label class="fld"><span>Ritmo (kg/semana)</span><input id="m-ritmo" inputmode="decimal"></label>
-        </div>
+        <button type="button" class="btn wide" id="m-dividir">Dividir as metas diárias pelas refeições</button>
         <button type="submit" class="btn primary wide">Guardar metas</button>
       </form>
       <form class="card" id="f-pi" autocomplete="off">
